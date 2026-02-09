@@ -1,0 +1,68 @@
+# Women Composers (1800–1900) — Piano Works Database
+
+This repo contains a curated database of women composers **born 1800–1900** with **verifiable published solo piano music**, plus a small static website to search/browse the data.
+
+## What’s included
+
+- `data/composers.json` — the database (edit/add composers here)
+- `data/composers.js` — generated browser-friendly database (do not edit by hand)
+- `index.html` + `assets/` — the searchable website UI
+- `data/by_country.md` — a country/chronological list generated from the database
+- `data/resources.md` — research sources/archives used to build the list
+
+## Run locally
+
+Option A (simplest): open `index.html` directly. The site reads data from `data/composers.js`, which is generated from `data/composers.json`.
+
+If your browser blocks local file access, use Option B:
+
+```sh
+ruby -run -e httpd . -p 8000
+```
+
+Then open `http://localhost:8000/index.html`.
+
+## Regenerate the country list
+
+```sh
+ruby scripts/generate_by_country.rb
+```
+
+## Publish as a website (static hosting)
+
+This is a static site. Upload these paths to your web host (preserve the folder structure):
+
+- `index.html`
+- `assets/`
+- `data/`
+
+Examples:
+
+- **GitHub Pages**: push this folder to a GitHub repo → Settings → Pages → deploy from `main` (root).
+- **Netlify**: create a new site and deploy this folder (or connect the repo). No build command needed.
+
+If the site loads but shows no composers, it usually means the `data/` folder (or `data/composers.js`) was not uploaded.
+
+## Check sheet-music links (optional)
+
+To spot broken `scoreLinks` URLs (HTTP errors/timeouts), run:
+
+```sh
+ruby scripts/check_score_links.rb
+```
+
+This writes `data/link_check_report.json`. You can re-run with a smaller batch:
+
+```sh
+ruby scripts/check_score_links.rb --max 200
+```
+
+## Bulk import / enrichment (optional)
+
+These scripts use the network to expand and enrich the database:
+
+- Import many composers with IMSLP IDs from Wikidata: `ruby scripts/import_wikidata_imslp.rb`
+- Fill missing country/birthplace + add Wikidata links: `ruby scripts/enrich_from_wikidata_api.rb`
+- Add solo-piano works from IMSLP (runs in batches): `MAX_COMPOSERS=30 ruby scripts/enrich_imslp_solo_piano_works.rb`
+  - Common options: `COUNTRIES="France,Germany"`, `MAX_SECONDS=900`, `SKIP_NONEMPTY=0`
+- Merge duplicate composer entries that share the same IMSLP category page: `ruby scripts/deduplicate_composers_by_imslp.rb`
